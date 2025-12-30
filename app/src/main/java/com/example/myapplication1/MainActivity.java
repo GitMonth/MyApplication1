@@ -2,19 +2,26 @@ package com.example.myapplication1;
 
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
 import com.example.myapplication1.databinding.ActivityMainBinding;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
+    // 原有计算器变量
     private ActivityMainBinding binding;
-    // 当前输入的数字（支持小数点）
     private String currentNumber = "";
-    // 上一次运算的结果/初始数字
     private double previousResult = 0.0;
-    // 当前选择的运算符
     private String currentOperator = "";
-    // 标记是否刚完成一次运算（用于连续运算时清空当前输入）
     private boolean isCalculated = false;
+
+    // 新增历史记录相关变量
+    private AppDatabase db;
+    private ExecutorService executorService; // 子线程池（数据库操作不能在主线程）
+    private Handler mainHandler; // 主线程处理器（更新UI）
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,16 +29,111 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // 初始化原有计算器逻辑
         setupNumberButtons();
         setupOperatorButtons();
         setupClearButton();
         setupEqualButton();
-        setupDecimalButton(); // 新增小数点支持
+
+        // 初始化历史记录模块
+        initHistoryModule();
+        // 绑定历史记录相关事件
+        setupHistoryEvents();
+        // 首次加载历史记录
+        loadHistoryRecords();
     }
 
     /**
-     * 绑定0-9数字键和小数点键的点击事件
+     * 初始化历史记录模块
      */
+    private void initHistoryModule() {
+        db = AppDatabase.getInstance(this);
+        executorService = Executors.newSingleThreadExecutor(); // 单线程池，避免数据库操作并发问题
+        mainHandler = new Handler(Looper.getMainLooper()); // 用于子线程更新UI
+    }
+
+    /**
+     * 绑定历史记录相关事件（清空按钮）
+     */
+    private void setupHistoryEvents() {
+        // 清空历史记录按钮点击事件
+        binding.btnClearHistory.setOnClickListener(v -> {
+            executorService.execute(() -> {
+                // 子线程执行数据库操作
+                db.recordDao().deleteAllRecords();
+                // 主线程更新UI
+                mainHandler.post(() -> {
+                    binding.tvHistoryRecords.setText("暂无历史记录");
+                    Toast.makeText(MainActivity.this, "历史记录已清空", Toast.LENGTH_SHORT).show();
+                });
+            });
+        });
+    }
+
+    /**
+     * 加载历史记录并展示到UI
+     */
+    private void loadHistoryRecords() {
+        executorService.execute(() -> {
+            // 子线程查询所有历史记录
+            List<CalculationRecord> records = db.recordDao().getAllRecords();
+            // 主线程更新UI
+            mainHandler.post(() -> {
+                if (records.isEmpty()) {
+                    binding.tvHistoryRecords.setText("暂无历史记录");
+                    return;
+                }
+                // 拼接记录字符串（每条记录占一行）
+                StringBuilder historyText = new StringBuilder();
+                for (CalculationRecord record : records) {
+                    historyText.append(record.getExpression()).append("\n");
+                }
+                binding.tvHistoryRecords.setText(historyText.toString().trim());
+            });
+        });
+    }
+
+    /**
+     * 保存运算记录到数据库
+     * @param expression 运算表达式（如 "1+2=3"）
+     */
+    private void saveCalculationRecord(String expression) {
+        executorService.execute(() -> {
+            // 创建记录对象（当前时间戳作为运算时间）
+            CalculationRecord record = new CalculationRecord(expression, System.currentTimeMillis());
+            // 插入数据库
+            db.recordDao().insertRecord(record);
+            // 保存后刷新历史记录展示
+            loadHistoryRecords();
+        });
+    }
+
+    // ------------------- 原有计算器方法修改（仅修改等号按钮逻辑，新增保存记录） -------------------
+    private void setupEqualButton() {
+        binding.btnEqual.setOnClickListener(v -> {
+            if (!currentNumber.isEmpty() && !currentOperator.isEmpty()) {
+                double currentNum = Double.parseDouble(currentNumber);
+                double result = calculate(previousResult, currentNum, currentOperator);
+
+                if (Double.isNaN(result)) {
+                    return;
+                }
+
+                String resultStr = formatResult(result);
+                updateResultText(resultStr);
+
+                // 新增：保存运算记录到数据库
+                String expression = previousResult + currentOperator + currentNum + "=" + resultStr;
+                saveCalculationRecord(expression);
+
+                previousResult = result;
+                currentNumber = "";
+                isCalculated = true;
+            }
+        });
+    }
+
+    // ------------------- 以下为原有计算器核心方法（无需修改） -------------------
     private void setupNumberButtons() {
         List<android.widget.Button> numberButtons = List.of(
                 binding.btn0, binding.btn1, binding.btn2, binding.btn3,
@@ -41,7 +143,6 @@ public class MainActivity extends AppCompatActivity {
 
         for (android.widget.Button button : numberButtons) {
             button.setOnClickListener(v -> {
-                // 若刚完成运算，点击数字时清空当前输入，重新开始
                 if (isCalculated) {
                     currentNumber = "";
                     isCalculated = false;
@@ -52,76 +153,31 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /**
-     * 新增：绑定小数点键（需在布局中添加btn_decimal按钮，若不需要可删除此方法）
-     * 若布局中没有小数点键，可注释此方法，不影响核心功能
-     */
-    private void setupDecimalButton() {
-        // 注意：需在activity_main.xml中添加id为btn_decimal的Button（文本为.）
-        // 若未添加，可注释以下代码
-        /*
-        binding.btnDecimal.setOnClickListener(v -> {
-            // 避免重复输入小数点
-            if (!currentNumber.contains(".")) {
-                // 若当前输入为空，默认补0（如 . → 0.）
-                if (currentNumber.isEmpty()) {
-                    currentNumber = "0.";
-                } else {
-                    currentNumber += ".";
-                }
-                updateResultText(currentNumber);
-            }
-        });
-        */
-    }
-
-    /**
-     * 绑定+、-、×、/运算符键的点击事件（支持连续运算）
-     */
     private void setupOperatorButtons() {
-        // 加号按钮
         binding.btnPlus.setOnClickListener(v -> handleOperator("+"));
-        // 减号按钮
         binding.btnMinus.setOnClickListener(v -> handleOperator("-"));
-        // 乘号按钮
         binding.btnMultiply.setOnClickListener(v -> handleOperator("×"));
-        // 除号按钮
         binding.btnDivide.setOnClickListener(v -> handleOperator("/"));
     }
 
-    /**
-     * 处理运算符点击逻辑：连续运算时先执行上一次运算
-     * @param op 新选择的运算符
-     */
     private void handleOperator(String op) {
-        // 若当前有输入的数字，先执行上一次的运算（如果有）
         if (!currentNumber.isEmpty()) {
             double currentNum = Double.parseDouble(currentNumber);
-            // 第一次选择运算符时，将当前数字赋值给previousResult
             if (currentOperator.isEmpty()) {
                 previousResult = currentNum;
             } else {
-                // 非第一次选择运算符，先执行上一次的运算
                 previousResult = calculate(previousResult, currentNum, currentOperator);
-                // 处理除0错误
-                if (previousResult == Double.NaN) {
+                if (Double.isNaN(previousResult)) {
                     return;
                 }
-                // 更新显示为上一次运算的结果
                 updateResultText(formatResult(previousResult));
             }
-            // 清空当前输入，准备输入下一个数字
             currentNumber = "";
         }
-        // 更新当前运算符
         currentOperator = op;
-        // 重置运算标记
         isCalculated = false;
     }
 
-    /**
-     * 绑定清除键（C）的点击事件，重置所有数据
-     */
     private void setupClearButton() {
         binding.btnClear.setOnClickListener(v -> {
             currentNumber = "";
@@ -132,39 +188,6 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * 绑定等于键（=）的点击事件，执行最终运算（支持连续等号运算）
-     */
-    private void setupEqualButton() {
-        binding.btnEqual.setOnClickListener(v -> {
-            if (!currentNumber.isEmpty() && !currentOperator.isEmpty()) {
-                double currentNum = Double.parseDouble(currentNumber);
-                double result = calculate(previousResult, currentNum, currentOperator);
-
-                // 处理除0错误
-                if (result == Double.NaN) {
-                    return;
-                }
-
-                // 格式化结果并显示
-                String resultStr = formatResult(result);
-                updateResultText(resultStr);
-
-                // 连续等号支持：将结果作为下一次运算的初始值，保留运算符和当前数字
-                previousResult = result;
-                currentNumber = "";
-                isCalculated = true; // 标记已完成运算
-            }
-        });
-    }
-
-    /**
-     * 核心计算方法：根据运算符执行运算（适配Java 11及以下版本）
-     * @param num1 第一个数
-     * @param num2 第二个数
-     * @param op 运算符
-     * @return 运算结果（除0时返回Double.NaN）
-     */
     private double calculate(double num1, double num2, String op) {
         double result = 0.0;
         switch (op) {
@@ -179,9 +202,8 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case "/":
                 if (num2 == 0.0) {
-                    // 除0错误提示
                     updateResultText("错误（除0）");
-                    return Double.NaN; // 表示错误
+                    return Double.NaN;
                 } else {
                     result = num1 / num2;
                 }
@@ -193,24 +215,29 @@ public class MainActivity extends AppCompatActivity {
         return result;
     }
 
-    /**
-     * 格式化结果：整数显示为整数，小数显示为小数
-     * @param result 运算结果
-     * @return 格式化后的字符串
-     */
     private String formatResult(double result) {
         if (result % 1 == 0) {
             return String.valueOf((int) result);
         } else {
-            // 保留6位小数，避免显示过多小数位
-            return String.format("%.6f", result).replaceAll("0*$", "").replaceAll("\\.$", "");
+            String temp = String.format("%.6f", result);
+            temp = temp.replaceAll("0*$", "");
+            temp = temp.replaceAll("\\.$", "");
+            return temp;
         }
     }
 
-    /**
-     * 更新结果文本框的显示内容
-     */
     private void updateResultText(String text) {
         binding.tvResult.setText(text);
+    }
+
+    /**
+     * 页面销毁时关闭线程池，避免内存泄漏
+     */
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (executorService != null && !executorService.isShutdown()) {
+            executorService.shutdown();
+        }
     }
 }

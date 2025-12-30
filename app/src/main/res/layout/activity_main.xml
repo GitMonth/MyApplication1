@@ -7,185 +7,239 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity">
 
-    <!-- 显示计算结果的文本框 -->
+    <!-- 计算器结果显示框 -->
     <TextView
         android:id="@+id/tv_result"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="80dp"
+        android:background="#f5f5f5"
+        android:gravity="end|center_vertical"
         android:padding="20dp"
         android:text="0"
-        android:textAlignment="viewEnd"
-        android:textSize="40sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:textSize="30sp"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent"/>
 
-    <!-- 第一行：7 8 9 / -->
-
+    <!-- 第一行按钮：7 8 9 ÷ -->
     <Button
         android:id="@+id/btn_7"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="7"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_4"
-        app:layout_constraintEnd_toStartOf="@+id/btn_8"
-        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tv_result"
-        app:layout_constraintVertical_bias="1.0" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/btn_8"
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_8"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="8"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_5"
+        app:layout_constraintTop_toBottomOf="@+id/tv_result"
+        app:layout_constraintStart_toEndOf="@+id/btn_7"
         app:layout_constraintEnd_toStartOf="@+id/btn_9"
-        app:layout_constraintStart_toEndOf="@+id/btn_7"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_9"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="9"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_6"
+        app:layout_constraintTop_toBottomOf="@+id/tv_result"
+        app:layout_constraintStart_toEndOf="@+id/btn_8"
         app:layout_constraintEnd_toStartOf="@+id/btn_divide"
-        app:layout_constraintStart_toEndOf="@+id/btn_8"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_divide"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="/"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_multiply"
+        android:layout_height="60dp"
+        android:text="÷"
+        app:layout_constraintTop_toBottomOf="@+id/tv_result"
+        app:layout_constraintStart_toEndOf="@+id/btn_9"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/btn_9"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
-    <!-- 第二行：4 5 6 × -->
+    <!-- 第二行按钮：4 5 6 × -->
     <Button
         android:id="@+id/btn_4"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="4"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_1"
+        app:layout_constraintTop_toBottomOf="@+id/btn_7"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/btn_5"
-        app:layout_constraintStart_toStartOf="parent"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_5"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="5"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_2"
+        app:layout_constraintTop_toBottomOf="@+id/btn_8"
+        app:layout_constraintStart_toEndOf="@+id/btn_4"
         app:layout_constraintEnd_toStartOf="@+id/btn_6"
-        app:layout_constraintStart_toEndOf="@+id/btn_4"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_6"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="6"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_3"
+        app:layout_constraintTop_toBottomOf="@+id/btn_9"
+        app:layout_constraintStart_toEndOf="@+id/btn_5"
         app:layout_constraintEnd_toStartOf="@+id/btn_multiply"
-        app:layout_constraintStart_toEndOf="@+id/btn_5"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_multiply"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="×"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_minus"
+        app:layout_constraintTop_toBottomOf="@+id/btn_divide"
+        app:layout_constraintStart_toEndOf="@+id/btn_6"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/btn_6"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
-    <!-- 第三行：1 2 3 - -->
+    <!-- 第三行按钮：1 2 3 - -->
     <Button
         android:id="@+id/btn_1"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="1"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_0"
+        app:layout_constraintTop_toBottomOf="@+id/btn_4"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/btn_2"
-        app:layout_constraintStart_toStartOf="parent"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_2"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="2"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_clear"
+        app:layout_constraintTop_toBottomOf="@+id/btn_5"
+        app:layout_constraintStart_toEndOf="@+id/btn_1"
         app:layout_constraintEnd_toStartOf="@+id/btn_3"
-        app:layout_constraintStart_toEndOf="@+id/btn_1"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_3"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="3"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_equal"
+        app:layout_constraintTop_toBottomOf="@+id/btn_6"
+        app:layout_constraintStart_toEndOf="@+id/btn_2"
         app:layout_constraintEnd_toStartOf="@+id/btn_minus"
-        app:layout_constraintStart_toEndOf="@+id/btn_2"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_minus"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="-"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toTopOf="@+id/btn_plus"
+        app:layout_constraintTop_toBottomOf="@+id/btn_multiply"
+        app:layout_constraintStart_toEndOf="@+id/btn_3"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/btn_3"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
-    <!-- 第四行：0 C = + -->
+    <!-- 第四行按钮：0 C = + -->
     <Button
         android:id="@+id/btn_0"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="0"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btn_1"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/btn_clear"
-        app:layout_constraintStart_toStartOf="parent"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_clear"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="C"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btn_2"
+        app:layout_constraintStart_toEndOf="@+id/btn_0"
         app:layout_constraintEnd_toStartOf="@+id/btn_equal"
-        app:layout_constraintStart_toEndOf="@+id/btn_0"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_equal"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="="
-        android:textSize="25sp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btn_3"
+        app:layout_constraintStart_toEndOf="@+id/btn_clear"
         app:layout_constraintEnd_toStartOf="@+id/btn_plus"
-        app:layout_constraintStart_toEndOf="@+id/btn_clear"/>
+        app:layout_constraintWidth_percent="0.25"/>
 
     <Button
         android:id="@+id/btn_plus"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:text="+"
-        android:textSize="25sp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/btn_minus"
+        app:layout_constraintStart_toEndOf="@+id/btn_equal"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/btn_equal"/>
+        app:layout_constraintWidth_percent="0.25"/>
+
+    <!-- 历史记录区域分隔线 -->
+    <View
+        android:id="@+id/View"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@android:color/darker_gray"
+        app:layout_constraintTop_toBottomOf="@+id/btn_plus"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="10dp"/>
+
+    <!-- 历史记录标题栏（新增ID：history_title_layout） -->
+    <LinearLayout
+        android:id="@+id/history_title_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:gravity="center_vertical"
+        app:layout_constraintTop_toBottomOf="@id/View">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="历史计算记录"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+
+        <!-- 清空历史记录按钮 -->
+        <Button
+            android:id="@+id/btn_clear_history"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:text="清空记录"
+            android:textSize="12sp"
+            android:padding="0dp"/>
+    </LinearLayout>
+
+    <!-- 历史记录列表（滚动展示） -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        app:layout_constraintTop_toBottomOf="@id/history_title_layout"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_margin="10dp">
+
+    <TextView
+        android:id="@+id/tv_history_records"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="暂无历史记录"
+        android:textSize="14sp"
+        android:lineSpacingExtra="8dp"/>
+</ScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
